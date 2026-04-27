@@ -16,26 +16,10 @@ class Qwen3_5Bridge(MultimodalGPTBridge):
     hf_mtp_prefix = 'mtp.layers'
 
     def _set_layer_attn(self, mg_layer, hf_state_dict, layer_idx: int, to_mcore: bool):
-        mg_attn = None if mg_layer is None else mg_layer.self_attention
-        is_linear_attention = self.config.linear_attention_freq[layer_idx]
-        if is_linear_attention:
-            hf_state_dict.update(
-                self._set_linear_attn_state(mg_attn, hf_state_dict, 'linear_attn.', layer_idx, to_mcore))
-
-            if self.config.linear_decoupled_in_proj:
-                self._set_state_dict(mg_layer, 'input_layernorm.weight', hf_state_dict, 'input_layernorm.weight',
-                                     to_mcore)
-            else:
-                self._set_state_dict(mg_layer, 'self_attention.in_proj.layer_norm_weight', hf_state_dict,
-                                     'input_layernorm.weight', to_mcore)
-        else:
-            hf_state_dict.update(self._set_attn_state(mg_attn, hf_state_dict, 'self_attn.', layer_idx, to_mcore))
-            self._set_state_dict(mg_layer, 'self_attention.linear_qkv.layer_norm_weight', hf_state_dict,
-                                 'input_layernorm.weight', to_mcore)
-        return hf_state_dict
+        pass
 
     def _convert_mtp_extra(self, mtp_layer, hf_state_dict, to_mcore, origin_hf_state_dict):
-        return Qwen3NextBridge._convert_mtp_extra(self, mtp_layer, hf_state_dict, to_mcore, origin_hf_state_dict)
+        pass
 
 
 class Qwen3_5Loader(ModelLoader):

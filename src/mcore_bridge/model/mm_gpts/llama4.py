@@ -23,42 +23,16 @@ class Llama4Vit(HuggingFaceVit):
     _aligner = ['multi_modal_projector']
 
     def prepare_model(self, hf_config: PretrainedConfig):
-        from transformers.models.llama4.modeling_llama4 import (Llama4ForConditionalGeneration,
-                                                                Llama4MultiModalProjector, Llama4VisionModel)
-        self.vision_model = Llama4VisionModel._from_config(hf_config.vision_config)
-        self.multi_modal_projector = Llama4MultiModalProjector(hf_config).to(self.vision_model.dtype)
-        self.model_cls = Llama4ForConditionalGeneration
+        pass
 
     def get_inputs_embeds(self, inputs_embeds, **kwargs):
-        pixel_values = kwargs.get('pixel_values')
-        input_ids = kwargs.get('input_ids')
-        vision_feature_select_strategy = self.hf_config.vision_config.vision_feature_select_strategy
-        origin_pixel_values = pixel_values
-        if pixel_values is None:
-            pixel_values = torch.zeros((1, 3, 336, 336), dtype=self.vision_model.dtype, device=inputs_embeds.device)
-        image_features = self.get_image_features(
-            pixel_values=pixel_values,
-            vision_feature_select_strategy=vision_feature_select_strategy,
-        )
-        if hasattr(image_features, 'last_hidden_state'):
-            image_features = image_features.last_hidden_state
-        vision_flat = image_features.view(-1, image_features.size(-1))
-        projected_vision_flat = self.multi_modal_projector(vision_flat).to(inputs_embeds.device, inputs_embeds.dtype)
-        if origin_pixel_values is None:
-            inputs_embeds = inputs_embeds + projected_vision_flat.mean() * 0.
-        else:
-            special_image_mask = self.get_placeholder_mask(
-                input_ids, inputs_embeds=inputs_embeds, image_features=projected_vision_flat)
-            inputs_embeds = inputs_embeds.masked_scatter(special_image_mask, projected_vision_flat)
-        return inputs_embeds
+        pass
 
     def get_placeholder_mask(self, *args, **kwargs):
-        with self.patch_hf_config():
-            return self.model_cls.get_placeholder_mask(self, *args, **kwargs)
+        pass
 
     def get_image_features(self, *args, **kwargs):
-        with self.patch_hf_config():
-            return self.model_cls.get_image_features(self, *args, **kwargs)
+        pass
 
 
 class Llama4Bridge(GPTBridge):

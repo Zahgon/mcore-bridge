@@ -56,7 +56,7 @@ class _LazyModule(ModuleType):
         return value
 
     def _get_module(self, module_name: str):
-        return importlib.import_module('.' + module_name, self.__name__)
+        pass
 
     def __reduce__(self):
         return self.__class__, (self._name, self.__file__, self._import_structure)

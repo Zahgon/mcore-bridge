@@ -19,13 +19,7 @@ logger = get_logger()
 # code borrowed from NVIDIA/Megatron-LM
 def _eval_pattern(pattern):
     """ Validate and evaluate a string containing a Python list expression """
-    assert isinstance(pattern, str)
-
-    # validate input, only allow comma, digits, [, ], (, ), +, and *
-    if bool(re.compile(r'[^,\d\[\]\(\)\+\*]').search(pattern)):
-        raise ValueError(f'Invalid pattern: {pattern}')
-
-    return eval(pattern)
+    pass
 
 
 # code borrowed from NVIDIA/Megatron-LM
@@ -42,15 +36,7 @@ def no_rope_freq_type(x):
           "([1]+[0]*23)": Only first layer has rope skipped for a 24-layer network.
           "([0]*3+[1]*1)*2": Every 4 layers the rope is skipped on the last layer. Repeat twice.
     """
-    if x is None or isinstance(x, int):
-        return x
-    assert isinstance(x, str)
-    if '[' in x:
-        # it's a custom pattern
-        return _eval_pattern(x)
-    else:
-        # it's a single int but in str
-        return int(x)
+    pass
 
 
 def linear_attn_freq_type(x):
@@ -68,7 +54,7 @@ def linear_attn_freq_type(x):
           "([0]+[1]*23)": 1 SDPA layer followed by 23 LA layers
           "([1]*3+[0]*2)*2": Three LA layers followed by two SDPA layers, repeated twice.
     """
-    return no_rope_freq_type(x)
+    pass
 
 
 # code borrowed from NVIDIA/Megatron-LM
@@ -87,15 +73,7 @@ def moe_freq_type(x):
           "([0]+[1]*23)": 1 dense layer followed by 23 experts layers
           "([1]*3+[0]*2)*2": Three expert layers followed by two dense layers, repeated twice.
     """
-    if isinstance(x, int):
-        return x
-    assert isinstance(x, str)
-    if '[' in x:
-        # it's a custom pattern
-        return _eval_pattern(x)
-    else:
-        # it's a single int but in str
-        return int(x)
+    pass
 
 
 # code borrowed from NVIDIA/Megatron-LM
@@ -106,10 +84,7 @@ def tuple_type(x):
         "1,2,3" -> (1, 2, 3)
         "(1,2,3)" -> (1, 2, 3)
     """
-    if x is None or isinstance(x, tuple):
-        return x
-    assert isinstance(x, str)
-    return tuple(int(i) for i in x.strip('()').split(','))
+    pass
 
 
 @dataclass
@@ -233,40 +208,7 @@ class ModelConfig(TransformerConfig):
     _mindspeed_defaults_cache = None
 
     def _augment_mindspeed_defaults(self):
-        if not is_torch_npu_available():
-            return
-
-        if ModelConfig._mindspeed_defaults_cache is None:
-            defaults = {}
-            try:
-                import mindspeed.features_manager as mfm
-                import sys
-                from argparse import ArgumentParser
-                from mindspeed.arguments import process_args
-
-                original_features = list(mfm.FEATURES_LIST)
-                full_features = mfm.create_features_list()
-                mfm.FEATURES_LIST.clear()
-                mfm.FEATURES_LIST.extend(full_features)
-                try:
-                    parser = ArgumentParser()
-                    process_args(parser)
-                    # Parse args from sys.argv
-                    args, _ = parser.parse_known_args([])
-                    defaults = vars(args)
-                finally:
-                    mfm.FEATURES_LIST.clear()
-                    mfm.FEATURES_LIST.extend(original_features)
-            except Exception as e:
-                logger.warning(f'Failed to get MindSpeed defaults, which may cause issues on NPU: {e}')
-                defaults = {}
-            ModelConfig._mindspeed_defaults_cache = defaults
-
-        for name, value in ModelConfig._mindspeed_defaults_cache.items():
-            if not hasattr(self, name):
-                setattr(self, name, value)
-            elif hasattr(self, name) and getattr(self, name) is None and value is not None:
-                setattr(self, name, value)
+        pass
 
     def __post_init__(self):
         from mcore_bridge.model import get_mcore_model_type, get_model_meta
@@ -328,34 +270,10 @@ class ModelConfig(TransformerConfig):
         self.bridge = self.model_meta.bridge_cls(self)
 
     def _format_config(self):
-        if self.window_size is not None:
-            self.window_size = tuple_type(self.window_size)
-        if self.window_attn_skip_freq is not None:
-            self.window_attn_skip_freq = moe_freq_type(self.window_attn_skip_freq)
-        if self.no_rope_freq is not None:
-            self.no_rope_freq = no_rope_freq_type(self.no_rope_freq)
-        if self.moe_layer_freq is not None:
-            self.moe_layer_freq = moe_freq_type(self.moe_layer_freq)
-        if self.linear_attention_freq is not None:
-            self.linear_attention_freq = linear_attn_freq_type(self.linear_attention_freq)
-            if isinstance(self.linear_attention_freq, int):
-                self.linear_attention_freq = [
-                    0 if ((i + 1) % self.linear_attention_freq == 0) else 1 for i in range(self.num_layers)
-                ]
+        pass
 
     def _check_npu(self):
-        MAX_NPU_EXPERTS_PER_EP = 128
-        num_experts = self.num_moe_experts
-        expert_model_parallel_size = mpu.get_expert_model_parallel_world_size()
-        if is_torch_npu_available() and num_experts and num_experts > MAX_NPU_EXPERTS_PER_EP:
-            required_ep = (num_experts + MAX_NPU_EXPERTS_PER_EP - 1) // MAX_NPU_EXPERTS_PER_EP
-            if expert_model_parallel_size < required_ep:
-                logger.warning(f'{">" * 20} WARNING {"<" * 20}\n'
-                               f'MindSpeed on NPU supports up to {MAX_NPU_EXPERTS_PER_EP} experts per EP group. '
-                               f'num_experts={num_experts}, '
-                               f'expert_model_parallel_size={expert_model_parallel_size}. '
-                               f'Please set expert_model_parallel_size (EP) to {required_ep} '
-                               f'(num_experts / {MAX_NPU_EXPERTS_PER_EP}) or higher.')
+        pass
 
     def __deepcopy__(self, memo):
         cls = self.__class__

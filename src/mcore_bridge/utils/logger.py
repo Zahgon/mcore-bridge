@@ -31,11 +31,7 @@ def info_once(self, msg, *args, **kwargs):
 
 
 def warning_once(self, msg, *args, **kwargs):
-    hash_id = kwargs.get('hash_id') or msg
-    if hash_id in warning_set:
-        return
-    warning_set.add(hash_id)
-    self.warning(msg)
+    pass
 
 
 def get_logger(log_level: Optional[int] = None):
@@ -85,13 +81,4 @@ logger.handlers[0].setFormatter(logger_format)
 
 
 def _add_file_handler_if_needed(logger, log_file, file_mode, log_level):
-    for handler in logger.handlers:
-        if isinstance(handler, logging.FileHandler):
-            return
-
-    is_worker0 = _is_local_master()
-    if is_worker0 and log_file is not None:
-        file_handler = logging.FileHandler(log_file, file_mode)
-        file_handler.setFormatter(logger_format)
-        file_handler.setLevel(log_level)
-        logger.addHandler(file_handler)
+    pass

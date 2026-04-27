@@ -20,18 +20,7 @@ def dispatch_megatron(
     lora_config=None,
     **kwargs,
 ) -> Optional[nn.Module]:
-    new_module = None
-
-    if isinstance(target, BaseTunerLayer):
-        target_base_layer = target.get_base_layer()
-    else:
-        target_base_layer = target
-
-    linear_cls = (TELayerNormColumnParallelLinear, TELinear, TEGroupedLinear, TopKRouter)
-    if isinstance(target_base_layer, linear_cls):
-        new_module = LoraParallelLinear(base_layer=target, adapter_name=adapter_name, **kwargs)
-
-    return new_module
+    pass
 
 
 model.dispatch_megatron = dispatch_megatron
@@ -43,25 +32,7 @@ def _patch_deepcopy():
     copy_keys = ('tp_group', '_tp_group', 'config')
 
     def new_deepcopy(x, *args, **kwargs):
-        if not isinstance(x, nn.Module):
-            return _origin_deepcopy(x, *args, **kwargs)
-
-        saved_values = {}
-        for key in copy_keys:
-            val = getattr(x, key, None)
-            if val is not None:
-                saved_values[key] = val
-                setattr(x, key, None)
-
-        try:
-            res = _origin_deepcopy(x, *args, **kwargs)
-        finally:
-            for key, value in saved_values.items():
-                setattr(x, key, value)
-
-        for key, value in saved_values.items():
-            setattr(res, key, value)
-        return res
+        pass
 
     copy.deepcopy = new_deepcopy
     try:

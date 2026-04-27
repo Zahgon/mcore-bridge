@@ -36,10 +36,7 @@ class Glm4SelfAttention(SelfAttention):
         )
 
     def forward(self, hidden_states, *args, **kwargs):
-        output, bias = super().forward(hidden_states, *args, **kwargs)
-        assert bias is None, 'not support'
-        output = self.post_self_attn_layernorm(output)
-        return output, bias
+        pass
 
 
 class Glm4MLP(MLP):
@@ -59,37 +56,20 @@ class Glm4MLP(MLP):
         )
 
     def forward(self, hidden_states, *args, **kwargs):
-        output, bias = super().forward(hidden_states, *args, **kwargs)
-        assert bias is None, 'not support'
-        output = self.post_mlp_layernorm(output)
-        return output, bias
+        pass
 
     def sharded_state_dict(self,
                            prefix: str = '',
                            sharded_offsets: tuple = (),
                            metadata: Optional[dict] = None) -> ShardedStateDict:
         """Return the sharded state dictionary of the module."""
-        sharded_state_dict = {}
-        singleton_local_shards = (metadata or {}).get('singleton_local_shards', False)
-        for name, module in self._modules.items():
-            sub_sd = sharded_state_dict_default(module, f'{prefix}{name}.', sharded_offsets, metadata)
-            if self.config.gated_linear_unit and name == 'linear_fc1':
-                for k, v in sub_sd.items():
-                    if k in (f'{prefix}{name}.weight', f'{prefix}{name}.bias'):
-                        sub_sd[k] = apply_swiglu_sharded_factory(v, sharded_offsets, singleton_local_shards)
-            sharded_state_dict.update(sub_sd)
-        return sharded_state_dict
+        pass
 
 
 class Glm4Bridge(GPTBridge):
 
     def _set_layer_attn(self, mg_layer, hf_state_dict, layer_idx: int, to_mcore: bool):
-        hf_state_dict.update(super()._set_layer_attn(mg_layer, hf_state_dict, layer_idx, to_mcore))
-        self._set_state_dict(mg_layer, 'self_attention.post_self_attn_layernorm.weight', hf_state_dict,
-                             'post_self_attn_layernorm.weight', to_mcore)
-        self._set_state_dict(mg_layer, 'mlp.post_mlp_layernorm.weight', hf_state_dict, 'post_mlp_layernorm.weight',
-                             to_mcore)
-        return hf_state_dict
+        pass
 
 
 class Glm4Loader(ModelLoader):

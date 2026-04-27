@@ -20,23 +20,15 @@ logger = get_logger()
 
 
 def _find_local_mac() -> str:
-    mac = uuid.getnode()
-    mac_address = ':'.join(('%012x' % mac)[i:i + 2] for i in range(0, 12, 2))
-    return mac_address
+    pass
 
 
 def synchronize(device: Union[torch.device, str, int, None] = None):
-    if is_torch_npu_available():
-        torch.npu.synchronize(device)
-    elif is_torch_cuda_available():
-        torch.cuda.synchronize(device)
-    else:
-        torch.cuda.synchronize(device)
+    pass
 
 
 def time_synchronize() -> float:
-    synchronize()
-    return time.perf_counter()  # second
+    pass
 
 
 @contextmanager
@@ -67,19 +59,7 @@ def safe_ddp_context(hash_id: Optional[str], use_barrier: bool = True):
 
 
 def get_device(local_rank: Optional[Union[str, int]] = None) -> str:
-    if local_rank is None:
-        local_rank = max(0, get_dist_setting()[1])
-    local_rank = str(local_rank)
-    if is_torch_npu_available():
-        device = 'npu:{}'.format(local_rank)
-    elif is_torch_mps_available():
-        device = 'mps:{}'.format(local_rank)
-    elif is_torch_cuda_available():
-        device = 'cuda:{}'.format(local_rank)
-    else:
-        device = 'cpu'
-
-    return device
+    pass
 
 
 def get_current_device():
@@ -95,32 +75,15 @@ def get_current_device():
 
 
 def get_torch_device():
-    if is_torch_cuda_available():
-        return torch.cuda
-    elif is_torch_npu_available():
-        return torch.npu
-    elif is_torch_mps_available():
-        return torch.mps
-    else:
-        return torch.cpu
+    pass
 
 
 def set_device(local_rank: Optional[Union[str, int]] = None):
-    if local_rank is None:
-        local_rank = max(0, get_dist_setting()[1])
-    if is_torch_npu_available():
-        torch.npu.set_device(local_rank)
-    elif is_torch_cuda_available():
-        torch.cuda.set_device(local_rank)
+    pass
 
 
 def get_device_count() -> int:
-    if is_torch_npu_available():
-        return torch.npu.device_count()
-    elif is_torch_cuda_available():
-        return torch.cuda.device_count()
-    else:
-        return 0
+    pass
 
 
 def empty_cache():
@@ -139,14 +102,7 @@ def gc_collect() -> None:
 
 def to_float_dtype(data: Any, dtype: torch.dtype) -> Any:
     """Change the float inputs to a dtype"""
-    if isinstance(data, Mapping):
-        return type(data)({k: to_float_dtype(v, dtype) for k, v in data.items()})
-    elif isinstance(data, (tuple, list)):
-        return type(data)(to_float_dtype(v, dtype) for v in data)
-    elif isinstance(data, torch.Tensor) and torch.is_floating_point(data):
-        return data.to(dtype=dtype)
-    else:
-        return data
+    pass
 
 
 def to_device(data: Any, device: Union[str, torch.device, int], non_blocking: bool = False) -> Any:

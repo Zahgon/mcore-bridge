@@ -39,37 +39,7 @@ class MultimodalGPTModel(MegatronModule):
 
     @contextmanager
     def _patch_word_embeddings(self, kwargs):
-        origin_forward = VocabParallelEmbedding.forward
-
-        def forward(_self, input_):
-            reduce_scatter_embeddings = _self.reduce_scatter_embeddings
-            _self.reduce_scatter_embeddings = False
-            input_ = torch.masked_fill(input_, input_ < 0, 0)
-            res = origin_forward(_self, input_)
-            _self.reduce_scatter_embeddings = reduce_scatter_embeddings
-            packed_seq_params = kwargs.get('packed_seq_params')
-            if self.visual is not None:
-                res = self.visual.get_inputs_embeds(res, **kwargs)
-                kwargs.clear()
-                if isinstance(res, dict):
-                    # compat dict
-                    inputs_embeds = res.pop('inputs_embeds')
-                    kwargs.update(res)
-                    res = inputs_embeds
-            if self.config.context_parallel_size > 1:
-                res = split_cp_inputs(res, getattr(packed_seq_params, 'cu_seqlens_q', None), 1)
-            if reduce_scatter_embeddings:
-                res = res.transpose(0, 1).contiguous()
-                group_kwargs = {'group': _self.tp_group} if mcore_013 else {}
-                res = reduce_scatter_to_sequence_parallel_region(res, **
-                                                                 group_kwargs) / self.config.tensor_model_parallel_size
-            return res
-
-        VocabParallelEmbedding.forward = forward
-        try:
-            yield
-        finally:
-            VocabParallelEmbedding.forward = origin_forward
+        pass
 
     # Code borrowed from NVIDIA/Megatron-LM
     def forward(
@@ -83,33 +53,13 @@ class MultimodalGPTModel(MegatronModule):
         packed_seq_params: PackedSeqParams = None,
         **kwargs,
     ) -> torch.Tensor:
-        if decoder_input is not None:
-            pass
-        elif self.pre_process:
-            kwargs.update({'input_ids': input_ids, 'packed_seq_params': packed_seq_params})
-            with self._patch_word_embeddings(kwargs):
-                decoder_input = self.language_model.embedding(input_ids=input_ids, position_ids=position_ids)
-        else:
-            # intermediate stage of pipeline
-            # decoder will get hidden_states from encoder.input_tensor
-            decoder_input = None
-            kwargs = {}
-        return self.language_model(
-            input_ids=input_ids,
-            position_ids=position_ids,
-            attention_mask=attention_mask,
-            decoder_input=decoder_input,
-            labels=labels,
-            inference_params=inference_params,
-            packed_seq_params=packed_seq_params,
-            **kwargs,
-        )
+        pass
 
     def set_input_tensor(self, input_tensor: torch.Tensor) -> None:
-        return self.language_model.set_input_tensor(input_tensor)
+        pass
 
     def get_input_tensor(self):
-        return self.language_model.get_input_tensor()
+        pass
 
     def shared_embedding_or_output_weight(self) -> torch.Tensor:
-        return self.language_model.shared_embedding_or_output_weight()
+        pass

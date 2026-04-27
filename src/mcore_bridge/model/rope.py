@@ -81,16 +81,7 @@ def _compute_default_rope_parameters(
         Tuple of (`torch.Tensor`, `float`), containing the inverse frequencies for the RoPE embeddings and the
         post-processing scaling factor applied to the computed cos/sin (unused in this type of RoPE).
     """
-    base = config.rope_theta
-    partial_rotary_factor = getattr(config, 'partial_rotary_factor', 1.0)
-    head_dim = getattr(config, 'head_dim', None) or config.hidden_size // config.num_attention_heads
-    dim = int(head_dim * partial_rotary_factor)
-
-    attention_factor = 1.0  # Unused in this type of RoPE
-
-    # Compute the inverse frequencies
-    inv_freq = 1.0 / (base**(torch.arange(0, dim, 2, dtype=torch.int64).to(device=device, dtype=torch.float) / dim))
-    return inv_freq, attention_factor
+    pass
 
 
 if transformers_5:
@@ -170,18 +161,7 @@ def _compute_dynamic_alpha_ntk_parameters(
     **rope_kwargs,
 ) -> tuple['torch.Tensor', float]:
     # Code borrowed from Tencent-Hunyuan/Hunyuan-A13B-Instruct
-    base = config.rope_theta
-    partial_rotary_factor = config.partial_rotary_factor if hasattr(config, 'partial_rotary_factor') else 1.0
-    head_dim = getattr(config, 'head_dim', config.hidden_size // config.num_attention_heads)
-    dim = int(head_dim * partial_rotary_factor)
-    alpha = config.rope_scaling['alpha']
-
-    attention_factor = 1.0  # Unused in this type of RoPE
-
-    # Compute the inverse frequencies
-    base = base * alpha**(dim / (dim - 2))
-    inv_freq = 1.0 / (base**(torch.arange(0, dim, 2, dtype=torch.int64).to(device=device, dtype=torch.float) / dim))
-    return inv_freq, attention_factor
+    pass
 
 
 EXTENDED_ROPE_INIT_FUNCTIONS['dynamic_alpha'] = _compute_dynamic_alpha_ntk_parameters

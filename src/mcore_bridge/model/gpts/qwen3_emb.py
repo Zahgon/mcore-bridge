@@ -8,12 +8,7 @@ from ..register import ModelMeta, register_model
 class Qwen3EmbBridge(GPTBridge):
 
     def _convert_hf_state_dict(self, hf_state_dict, to_mcore):
-        res = super()._convert_hf_state_dict(hf_state_dict, to_mcore)
-        if to_mcore:
-            res = self._add_prefix(res, 'model.')
-        elif not to_mcore:
-            res = self._remove_prefix(res, 'model.')
-        return res
+        pass
 
 
 register_model(ModelMeta(

@@ -48,21 +48,7 @@ class MinimaxM2SelfAttention(SelfAttention):
         )
 
     def get_query_key_value_tensors(self, *_args, **kwargs):
-        enable_tp = mpu.get_tensor_model_parallel_world_size() > 1
-        query, key, value = super().get_query_key_value_tensors(*_args, **kwargs)
-        query = query.reshape(*query.shape[:-2], -1)
-        key = key.reshape(*key.shape[:-2], -1)
-        if enable_tp:
-            query = gather_from_tensor_model_parallel_region(query)
-            key = gather_from_tensor_model_parallel_region(key)
-        query = self.q_norm(query)
-        key = self.k_norm(key)
-        if enable_tp:
-            query = scatter_to_tensor_model_parallel_region(query)
-            key = scatter_to_tensor_model_parallel_region(key)
-        query = query.view(*query.shape[:2], -1, self.hidden_size_per_attention_head)
-        key = key.view(*key.shape[:2], -1, self.hidden_size_per_attention_head)
-        return query, key, value
+        pass
 
 
 class MinimaxM2Bridge(GPTBridge):
@@ -70,8 +56,7 @@ class MinimaxM2Bridge(GPTBridge):
     hf_expert_bias_key = 'e_score_correction_bias'
 
     def _set_qk_layernorm(self, mg_attn, hf_state_dict, to_mcore):
-        self._set_state_dict(mg_attn, 'q_norm.weight', hf_state_dict, 'q_norm.weight', to_mcore)
-        self._set_state_dict(mg_attn, 'k_norm.weight', hf_state_dict, 'k_norm.weight', to_mcore)
+        pass
 
     def _set_moe_state(
         self,
@@ -82,18 +67,7 @@ class MinimaxM2Bridge(GPTBridge):
         to_mcore: bool,
         is_mtp: bool = False,
     ):
-        if to_mcore:
-            hf_state_dict = {
-                k.replace('.w1.', '.gate_proj.').replace('.w3.', '.up_proj.').replace('.w2.', '.down_proj.'): v
-                for k, v in hf_state_dict.items()
-            }
-        hf_state_dict = super()._set_moe_state(mg_mlp, hf_state_dict, hf_prefix, layer_idx, to_mcore, is_mtp)
-        if not to_mcore:
-            hf_state_dict = {
-                k.replace('.gate_proj.', '.w1.').replace('.up_proj.', '.w3.').replace('.down_proj.', '.w2.'): v
-                for k, v in hf_state_dict.items()
-            }
-        return hf_state_dict
+        pass
 
 
 class MinimaxM2Loader(ModelLoader):

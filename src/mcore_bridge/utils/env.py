@@ -10,7 +10,7 @@ logger = get_logger()
 
 
 def use_hf_hub():
-    return strtobool(os.environ.get('USE_HF', '0'))
+    pass
 
 
 def get_dist_setting() -> Tuple[int, int, int, int]:
